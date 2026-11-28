@@ -8,88 +8,79 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #111;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
-      text-align: center;
+      background: #111; color: #fff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px; text-align: center;
     }
     h1 { font-size: 1.5rem; margin-bottom: 16px; }
     #memeCanvas {
-      border: 2px solid #333;
-      border-radius: 8px;
-      max-width: 100%;
-      height: auto;
-      margin-bottom: 16px;
+      border: 2px solid #333; border-radius: 8px;
+      max-width: 100%; height: auto; margin-bottom: 16px;
       background: #222;
     }
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px;}
     button {
-      padding: 12px 28px;
-      font-size: 1rem;
-      border: none;
-      border-radius: 8px;
-      background: #ff6b6b;
-      color: #fff;
-      cursor: pointer;
-      font-weight: 600;
-      transition: background 0.2s;
+      padding: 12px 24px; font-size: 1rem; border: none; border-radius: 8px;
+      background: #ff6b6b; color: #fff; cursor: pointer;
+      font-weight: 600; transition: all 0.2s;
     }
     button:hover:not(:disabled) { background: #ee5a5a; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    #counter { margin-top: 12px; font-size: 0.9rem; color: #aaa; }
-    #status { margin-top: 8px; font-size: 0.85rem; color: #888; min-height: 1.2em; }
+    .btn-share { background: #4ecdc4; color: #111; }
+    .btn-share:hover:not(:disabled) { background: #3dbdb5; }
+    #counter { font-size: 0.9rem; color: #aaa; margin-bottom: 5px; }
+    #status { font-size: 0.85rem; color: #888; min-height: 1.2em; }
+    .limit-info { font-size: 0.75rem; color: #666; margin-top: 10px; max-width: 400px; line-height: 1.4; }
+    
+    /* Модальное окно */
     .modal-overlay {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
     }
     .modal {
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 12px;
-      padding: 28px 24px;
-      max-width: 420px;
-      width: 100%;
-      text-align: center;
+      background: #1a1a1a; border: 1px solid #333; border-radius: 12px;
+      padding: 28px 24px; max-width: 420px; width: 100%; text-align: center;
     }
     .modal h2 { font-size: 1.2rem; margin-bottom: 12px; }
     .modal p { font-size: 0.95rem; color: #ccc; line-height: 1.5; margin-bottom: 20px; }
     .modal a {
-      display: inline-block;
-      padding: 12px 24px;
-      background: #4ecdc4;
-      color: #111;
-      text-decoration: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: background 0.2s;
+      display: inline-block; padding: 12px 24px; background: #4ecdc4; color: #111;
+      text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+      transition: background 0.2s; margin-bottom: 10px;
     }
     .modal a:hover { background: #3dbdb5; }
-    .hidden { display: none; }
+    .modal .close-btn { background: transparent; color: #888; padding: 10px; font-size: 0.85rem; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <h1>🎲 Random AI Meme</h1>
+  
   <canvas id="memeCanvas" width="600" height="600"></canvas>
-  <button id="generateBtn" onclick="generateMeme()">Сгенерировать мем</button>
+  
+  <div class="btn-group">
+    <button id="generateBtn" onclick="generateMeme()">Сгенерировать мем</button>
+    <button id="downloadBtn" class="btn-share" onclick="downloadMeme()" disabled>💾 Скачать</button>
+  </div>
+
   <p id="counter">Осталось бесплатных попыток: 3</p>
   <p id="status"></p>
+  
+  <p class="limit-info">
+    * 3 попытки — это демо-режим на бесплатном публичном API. <br>
+    Для снятия ограничений авторизуйтесь в Pollinations и используйте свои токены (BYOP).
+  </p>
 
   <!-- Модальное окно: лимит исчерпан -->
   <div id="limitModal" class="modal-overlay hidden">
     <div class="modal">
       <h2>Бесплатные попытки закончились</h2>
       <p>Хотите генерировать без ограничений? Посетите страницу квестов Pollinations, выполните задание и получите бесплатные токены Pollen.</p>
-      <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">Перейти к регистрации Pollinations</a>
+      <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">Перейти к Pollinations</a>
+      <br>
+      <button class="close-btn" onclick="document.getElementById('limitModal').classList.add('hidden')">Закрыть</button>
     </div>
   </div>
 
@@ -111,9 +102,36 @@
     const canvas = document.getElementById('memeCanvas');
     const ctx = canvas.getContext('2d');
     const btn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
     const counterEl = document.getElementById('counter');
     const statusEl = document.getElementById('status');
     const limitModal = document.getElementById('limitModal');
+
+    // Функция переноса текста по словам (чтобы не обрезалось)
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+
+      // Отрисовываем строки с учетом отступа снизу
+      lines.forEach((l, i) => {
+        const textY = y - (lines.length - 1 - i) * lineHeight;
+        context.strokeText(l, x, textY);
+        context.fillText(l, x, textY);
+      });
+    }
 
     async function generateMeme() {
       if (isGenerating) return;
@@ -124,7 +142,9 @@
 
       isGenerating = true;
       btn.disabled = true;
+      downloadBtn.disabled = true;
       statusEl.textContent = 'Генерация изображения...';
+      ctx.clearRect(0, 0, canvas.width, canvas.height); // Очищаем холст
 
       try {
         const theme = themes[Math.floor(Math.random() * themes.length)];
@@ -141,50 +161,58 @@
 
         statusEl.textContent = 'Генерация подписи...';
 
-        // 2. Генерация подписи
-        const textResp = await fetch(
-          `https://text.pollinations.ai/Напиши смешную подпись к картинке на русском: ${encodeURIComponent(theme)}. Только подпись, не более 10 слов.`
-        );
-        const caption = await textResp.text();
+        // 2. Генерация подписи (просим короче)
+        const prompt = `Напиши очень короткую смешную подпись к картинке на русском: ${theme}. Максимум 6 слов. Только подпись без кавычек.`;
+        const textResp = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+        let caption = await textResp.text();
+        caption = caption.replace(/["']/g, '').trim(); // Убираем лишние кавычки
 
         // 3. Отрисовка на Canvas
         ctx.drawImage(img, 0, 0, 600, 600);
-        ctx.font = 'bold 28px Arial, sans-serif';
+        
+        // Настройки текста
+        ctx.font = 'bold 32px Arial, sans-serif';
         ctx.fillStyle = 'white';
         ctx.strokeStyle = 'black';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 6;
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
 
-        const lines = caption.split('\n').filter(l => l.trim()).slice(0, 2);
-        lines.forEach((line, i) => {
-          const y = 540 + i * 34;
-          ctx.strokeText(line, 300, y);
-          ctx.fillText(line, 300, y);
-        });
+        // Отрисовка с отступами (maxWidth = 540, это по 30px с каждой стороны)
+        // И начинаем снизу (на 560), чтобы был отступ от нижнего края
+        wrapText(ctx, caption.toUpperCase(), 300, 560, 540, 40);
 
-        // Успех — обновляем счётчик
+        // Успех!
         generationCount++;
         const remaining = FREE_LIMIT - generationCount;
         counterEl.textContent = `Осталось бесплатных попыток: ${remaining}`;
         statusEl.textContent = '';
+        downloadBtn.disabled = false; // Разрешаем скачать
 
         if (remaining === 0) {
           btn.textContent = 'Лимит исчерпан';
-          btn.disabled = true;
-          setTimeout(() => limitModal.classList.remove('hidden'), 800);
+          // Показываем окно ТОЛЬКО после того, как мем дорисовался
+          setTimeout(() => limitModal.classList.remove('hidden'), 1500);
+        } else {
+          btn.disabled = false;
         }
+
       } catch (err) {
         console.error(err);
-        statusEl.textContent = 'Ошибка генерации. Попробуйте ещё раз.';
-        // Не засчитываем неудачную попытку, но разблокируем кнопку
+        statusEl.textContent = 'Ошибка генерации (возможно, сработал лимит API). Попробуйте еще раз.';
         btn.disabled = false;
       } finally {
         isGenerating = false;
-        // Если лимит ещё не исчерпан — разблокируем кнопку
-        if (generationCount < FREE_LIMIT && btn.textContent !== 'Лимит исчерпан') {
-          btn.disabled = false;
-        }
       }
+    }
+
+    // Функция скачивания
+    function downloadMeme() {
+      if (downloadBtn.disabled) return;
+      const link = document.createElement('a');
+      link.download = 'ai-meme.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
     }
 
     // Закрытие модального окна по клику на оверлей
